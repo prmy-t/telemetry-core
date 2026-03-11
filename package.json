@@ -1,0 +1,64 @@
+{
+  "name": "veloce-telemetry",
+  "version": "1.0.0",
+  "description": "A Nuxt 3 module for comprehensive web application telemetry including performance metrics, error tracking, page views, user interactions, and custom events.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/module.mjs",
+      "require": "./dist/module.cjs"
+    }
+  },
+  "main": "./dist/module.cjs",
+  "module": "./dist/module.mjs",
+  "types": "./dist/types.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepack": "nuxt-module-build build",
+    "dev": "nuxi dev playground",
+    "dev:build": "nuxi build playground",
+    "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxi prepare playground",
+    "release": "npm run prepack && npm publish",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@nuxt/kit": "^3.10.0",
+    "web-vitals": "^3.5.2"
+  },
+  "devDependencies": {
+    "@nuxt/devtools": "^1.0.0",
+    "@nuxt/eslint-config": "^0.3.0",
+    "@nuxt/module-builder": "^0.5.5",
+    "@nuxt/schema": "^3.10.0",
+    "@types/node": "^20.11.0",
+    "eslint": "^8.56.0",
+    "nuxt": "^3.10.0",
+    "typescript": "^5.3.3"
+  },
+  "peerDependencies": {
+    "nuxt": "^3.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prmy-t/veloce-telemetry.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prmy-t/veloce-telemetry/issues"
+  },
+  "homepage": "https://github.com/prmy-t/veloce-telemetry#readme",
+  "keywords": [
+    "nuxt",
+    "nuxt3",
+    "nuxt-module",
+    "telemetry",
+    "analytics",
+    "web-vitals",
+    "performance",
+    "error-tracking",
+    "monitoring"
+  ]
+}

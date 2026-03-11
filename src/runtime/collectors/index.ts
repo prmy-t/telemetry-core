@@ -1,0 +1,7 @@
+export { createPerformanceCollector } from './performance'
+export { createErrorCollector, createVueErrorHandler } from './errors'
+export { createPageViewCollector } from './pageviews'
+export { createInteractionCollector } from './interactions'
+export { createApiInterceptor } from './api'
+export type { InteractionCollectorOptions } from './interactions'
+export type { ApiInterceptorOptions } from './api'
