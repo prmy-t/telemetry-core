@@ -1,7 +1,7 @@
 <template>
   <div>
     <nav class="navbar">
-      <div class="nav-brand">Veloce Telemetry</div>
+      <div class="nav-brand">Telemetry Core</div>
       <div class="nav-links">
         <NuxtLink to="/">Home</NuxtLink>
         <NuxtLink to="/about">About</NuxtLink>

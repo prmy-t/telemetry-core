@@ -1,7 +1,7 @@
 {
-  "name": "veloce-telemetry",
+  "name": "telemetry-core",
   "version": "1.0.0",
-  "description": "A Nuxt 3 module for comprehensive web application telemetry including performance metrics, error tracking, page views, user interactions, and custom events.",
+  "description": "A Nuxt 3 module for session tracking with smart heartbeats, user activity detection, and optional user context.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -26,8 +26,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@nuxt/kit": "^3.10.0",
-    "web-vitals": "^3.5.2"
+    "@nuxt/kit": "^3.10.0"
   },
   "devDependencies": {
     "@nuxt/devtools": "^1.0.0",
@@ -44,21 +43,20 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/prmy-t/veloce-telemetry.git"
+    "url": "git+https://github.com/prmy-t/telemetry-core.git"
   },
   "bugs": {
-    "url": "https://github.com/prmy-t/veloce-telemetry/issues"
+    "url": "https://github.com/prmy-t/telemetry-core/issues"
   },
-  "homepage": "https://github.com/prmy-t/veloce-telemetry#readme",
+  "homepage": "https://github.com/prmy-t/telemetry-core#readme",
   "keywords": [
     "nuxt",
     "nuxt3",
     "nuxt-module",
     "telemetry",
-    "analytics",
-    "web-vitals",
-    "performance",
-    "error-tracking",
-    "monitoring"
+    "session",
+    "session-tracking",
+    "heartbeat",
+    "engagement"
   ]
 }

@@ -4,20 +4,22 @@ import type { ModuleOptions, ResolvedModuleOptions, SessionOptions } from './typ
 export type { ModuleOptions }
 
 const defaultSessionOptions: SessionOptions = {
-  enabled: true,
   endpoint: '/api/session',
-  timeout: 30 * 60 * 1000,
-  heartbeatInterval: 30 * 1000,
-  inactivityTimeout: 10 * 1000,
+  timeout: 1800,        // 30 minutes (seconds)
+  heartbeatInterval: 30,
+  inactivityTimeout: 10,
   interceptApi: true,
   ignoredUrlPatterns: [],
   allowedUrlPatterns: []
 }
 
 function resolveOptions(options: ModuleOptions): ResolvedModuleOptions {
-  const session: SessionOptions = {
-    ...defaultSessionOptions,
-    ...options.session
+  const userSession = { ...defaultSessionOptions, ...options.session }
+  const session = {
+    ...userSession,
+    timeout: (userSession.timeout ?? 1800) * 1000,
+    heartbeatInterval: (userSession.heartbeatInterval ?? 30) * 1000,
+    inactivityTimeout: (userSession.inactivityTimeout ?? 10) * 1000
   }
 
   return {
@@ -33,8 +35,8 @@ function resolveOptions(options: ModuleOptions): ResolvedModuleOptions {
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
-    name: 'veloce-telemetry',
-    configKey: 'veloceTelemetry',
+    name: 'telemetry-core',
+    configKey: 'telemetryCore',
     compatibility: {
       nuxt: '^3.0.0'
     }
@@ -47,11 +49,10 @@ export default defineNuxtModule<ModuleOptions>({
     appVersion: '',
     environment: 'production',
     session: {
-      enabled: true,
       endpoint: '/api/session',
-      timeout: 30 * 60 * 1000,
-      heartbeatInterval: 30 * 1000,
-      inactivityTimeout: 10 * 1000,
+      timeout: 1800,
+      heartbeatInterval: 30,
+      inactivityTimeout: 10,
       interceptApi: true,
       ignoredUrlPatterns: [],
       allowedUrlPatterns: []
@@ -62,13 +63,13 @@ export default defineNuxtModule<ModuleOptions>({
     const resolvedOptions = resolveOptions(options)
 
     if (!resolvedOptions.session.endpoint) {
-      console.warn('[veloce-telemetry] No session endpoint configured.')
+      console.warn('[telemetry-core] No session endpoint configured.')
     }
     if (resolvedOptions.session.user) {
-      console.log('[veloce-telemetry] session.user configured:', resolvedOptions.session.user.storageKey, resolvedOptions.session.user.fields)
+      console.log('[telemetry-core] session.user configured:', resolvedOptions.session.user.storageKey, resolvedOptions.session.user.fields)
     }
 
-    nuxt.options.runtimeConfig.public.veloceTelemetry = resolvedOptions
+    nuxt.options.runtimeConfig.public.telemetryCore = resolvedOptions
 
     addPlugin({
       src: resolver.resolve('./runtime/plugin.client'),

@@ -1,7 +1,7 @@
 export default defineNuxtConfig({
   modules: ['../src/module'],
   
-  veloceTelemetry: {
+  telemetryCore: {
     enabled: true,
     debug: true,
     sampleRate: 1.0,
@@ -9,24 +9,15 @@ export default defineNuxtConfig({
     appVersion: '1.0.0',
     environment: 'development',
     session: {
-      enabled: true,
       endpoint: '/api/session',
-      
-      // Session timeout (ends session after this much inactivity)
-      timeout: 30 * 60 * 1000,           // 30 minutes
-      
-      // Heartbeat interval (minimum gap between heartbeats)
-      heartbeatInterval: 30 * 1000,      // 30 seconds
-      
-      // Inactivity timeout (marks user inactive after no interaction)
-      inactivityTimeout: 10 * 1000,      // 10 seconds
-      
-      // API interception settings
+      timeout: 1800,        // 30 minutes (seconds)
+      heartbeatInterval: 30,   // 30 seconds
+      inactivityTimeout: 10,   // 10 seconds
       interceptApi: true,
       
       // User tracking configuration
       user: {
-        storageKey: 'veloce-user-data',
+        storageKey: 'telemetry-core-user-data',
         source: 'localStorage',
         fields: ['id', 'email', 'name']
       },

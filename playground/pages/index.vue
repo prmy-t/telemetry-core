@@ -1,6 +1,6 @@
 <template>
   <div class="home">
-    <h1>Veloce Telemetry - Session Management Test</h1>
+    <h1>Telemetry Core - Session Management Test</h1>
     
     <section class="section">
       <h2>Session Info</h2>
@@ -63,7 +63,7 @@
     <section class="section">
       <h2>Configurable Options (nuxt.config.ts)</h2>
       <pre class="code-block">
-veloceTelemetry: {
+telemetryCore: {
   session: {
     // Minimum gap between heartbeats
     heartbeatInterval: 30 * 1000,      // 30 seconds
@@ -115,7 +115,7 @@ const lastHeartbeatDisplay = ref('Never')
 const totalActiveTimeDisplay = ref('0s')
 const userDataSet = ref(false)
 
-const USER_STORAGE_KEY = 'veloce-user-data'
+const USER_STORAGE_KEY = 'telemetry-core-user-data'
 
 function setTestUser() {
   const data = { name: 'pramey', email: 'pthumar@gmail.com' }

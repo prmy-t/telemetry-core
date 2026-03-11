@@ -1,31 +1,25 @@
 export interface SessionOptions {
   /**
-   * Enable session tracking
-   * @default true
-   */
-  enabled: boolean
-  
-  /**
    * The endpoint URL for session API calls (open/heartbeat/close)
    * @example '/api/session'
    */
   endpoint: string
   
   /**
-   * Session timeout in milliseconds (for ending session after long inactivity)
-   * @default 1800000 (30 minutes)
+   * Session timeout in seconds (session ends after this much inactivity)
+   * @default 1800 (30 minutes)
    */
   timeout: number
   
   /**
-   * Heartbeat interval in milliseconds - heartbeat sent when activity detected after this interval
-   * @default 30000 (30 seconds)
+   * Heartbeat interval in seconds (minimum gap between heartbeats)
+   * @default 30
    */
   heartbeatInterval: number
   
   /**
-   * User inactivity timeout in milliseconds - user marked inactive after no interaction
-   * @default 10000 (10 seconds)
+   * Inactivity timeout in seconds (user marked inactive after no interaction)
+   * @default 10
    */
   inactivityTimeout: number
   
@@ -120,18 +114,18 @@ export interface ResolvedModuleOptions {
 
 declare module '@nuxt/schema' {
   interface NuxtConfig {
-    veloceTelemetry?: ModuleOptions
+    telemetryCore?: ModuleOptions
   }
   interface NuxtOptions {
-    veloceTelemetry?: ModuleOptions
+    telemetryCore?: ModuleOptions
   }
 }
 
 declare module 'nuxt/schema' {
   interface NuxtConfig {
-    veloceTelemetry?: ModuleOptions
+    telemetryCore?: ModuleOptions
   }
   interface NuxtOptions {
-    veloceTelemetry?: ModuleOptions
+    telemetryCore?: ModuleOptions
   }
 }

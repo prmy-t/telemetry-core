@@ -1,5 +1,5 @@
 import { defineNuxtPlugin, useRuntimeConfig } from '#app'
-import type { TelemetryInstance, TelemetryContext, PageContext, DeviceContext } from './types'
+import type { TelemetryInstance, PageContext, DeviceContext } from './types'
 import { SessionManager } from './session'
 import type { ResolvedModuleOptions } from '../types'
 
@@ -9,7 +9,7 @@ function shouldTrack(options: ResolvedModuleOptions): boolean {
   if (options.respectDoNotTrack) {
     const dnt = navigator.doNotTrack || (window as unknown as { doNotTrack?: string }).doNotTrack
     if (dnt === '1' || dnt === 'yes') {
-      console.log('[veloce-telemetry] Do Not Track enabled, telemetry disabled')
+      console.log('[telemetry-core] Do Not Track enabled, telemetry disabled')
       return false
     }
   }
@@ -17,7 +17,7 @@ function shouldTrack(options: ResolvedModuleOptions): boolean {
   if (options.sampleRate < 1) {
     const sampled = Math.random() < options.sampleRate
     if (!sampled) {
-      console.log('[veloce-telemetry] Session not sampled')
+      console.log('[telemetry-core] Session not sampled')
       return false
     }
   }
@@ -27,12 +27,12 @@ function shouldTrack(options: ResolvedModuleOptions): boolean {
 
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig()
-  const options = config.public.veloceTelemetry as ResolvedModuleOptions
+  const options = config.public.telemetryCore as ResolvedModuleOptions
 
   if (options?.session && options.debug) {
     const u = options.session.user
     if (!u) {
-      console.log('[veloce-telemetry] To send user with session calls, add session.user in nuxt.config: { source: "localStorage", storageKey: "veloce-user-data", fields: ["name", "email"] }')
+      console.log('[telemetry-core] To send user with session calls, add session.user in nuxt.config: { source: "localStorage", storageKey: "telemetry-core-user-data", fields: ["name", "email"] }')
     }
   }
 
@@ -49,11 +49,10 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
   
   if (!shouldTrack(options)) {
-    nuxtApp.provide('veloceTelemetry', noopTelemetry)
+    nuxtApp.provide('telemetryCore', noopTelemetry)
     return
   }
   
-  let userContext: TelemetryContext = {}
   let originalFetch: typeof window.fetch | null = null
   let heartbeatTimerId: ReturnType<typeof setInterval> | null = null
   
@@ -90,7 +89,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       const raw = storage.getItem(userConfig.storageKey)
       if (!raw) {
         if (options.debug) {
-          console.log('[veloce-telemetry] User context: no value at', userConfig.source, userConfig.storageKey)
+          console.log('[telemetry-core] User context: no value at', userConfig.source, userConfig.storageKey)
         }
         return {}
       }
@@ -100,7 +99,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         data = JSON.parse(raw) as Record<string, unknown>
       } catch {
         if (options.debug) {
-          console.warn('[veloce-telemetry] User context: value at', userConfig.storageKey, 'is not valid JSON. Use JSON.stringify() when setting the value.')
+          console.warn('[telemetry-core] User context: value at', userConfig.storageKey, 'is not valid JSON. Use JSON.stringify() when setting the value.')
         }
         return {}
       }
@@ -113,12 +112,12 @@ export default defineNuxtPlugin((nuxtApp) => {
         }
       }
       if (options.debug && Object.keys(out).length > 0) {
-        console.log('[veloce-telemetry] User context:', out)
+        console.log('[telemetry-core] User context:', out)
       }
       return out
     } catch (e) {
       if (options.debug) {
-        console.warn('[veloce-telemetry] User context error:', e)
+        console.warn('[telemetry-core] User context error:', e)
       }
       return {}
     }
@@ -126,10 +125,10 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const hasUserConfig = !!(options.session?.user?.storageKey && options.session?.user?.fields?.length)
   if (options.debug) {
-    console.log('[veloce-telemetry] session.user config:', hasUserConfig ? options.session.user : 'not set')
+    console.log('[telemetry-core] session.user config:', hasUserConfig ? options.session.user : 'not set')
     if (hasUserConfig) {
       const sampled = getUserContext()
-      console.log('[veloce-telemetry] getUserContext() at init:', Object.keys(sampled).length ? sampled : '(empty – set localStorage and refresh or trigger heartbeat)')
+      console.log('[telemetry-core] getUserContext() at init:', Object.keys(sampled).length ? sampled : '(empty – set localStorage and refresh or trigger heartbeat)')
     }
   }
 
@@ -248,7 +247,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       }
 
       if (options.debug) {
-        console.log('[veloce-telemetry] API intercepted:', url)
+        console.log('[telemetry-core] API intercepted:', url)
       }
 
       // Notify session manager of API call (will send heartbeat if needed)
@@ -259,7 +258,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
 
     if (options.debug) {
-      console.log('[veloce-telemetry] Fetch interceptor set up')
+      console.log('[telemetry-core] Fetch interceptor set up')
     }
   }
 
@@ -272,50 +271,21 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   // Open session (non-blocking)
-  if (options.session.enabled) {
-    sessionManager.open()
-    
-    // Setup API interception if enabled (when false, fetch is left unchanged)
-    if (options.session.interceptApi) {
-      setupFetchInterceptor()
-    } else {
-      // No fetch interception: send heartbeats on a timer so the session still gets periodic updates
-      heartbeatTimerId = setInterval(() => {
-        sessionManager.sendHeartbeatIfDue('timer')
-      }, options.session.heartbeatInterval)
-    }
+  sessionManager.open()
+
+  if (options.session.interceptApi) {
+    setupFetchInterceptor()
+  } else {
+    heartbeatTimerId = setInterval(() => {
+      sessionManager.sendHeartbeatIfDue('timer')
+    }, options.session.heartbeatInterval)
   }
   
-  // Simple track function
-  function track(eventName: string, data: Record<string, unknown> = {}) {
-    if (options.debug) {
-      console.log('[veloce-telemetry] Track event:', eventName, data)
-    }
-  }
-  
-  function identify(userId: string, traits: Record<string, unknown> = {}) {
-    userContext.userId = userId
-    userContext.userTraits = { ...userContext.userTraits, ...traits }
-    
-    if (options.debug) {
-      console.log('[veloce-telemetry] User identified:', userId, traits)
-    }
-  }
-  
-  function setContext(context: Record<string, unknown>) {
-    userContext.customContext = { ...userContext.customContext, ...context }
-    
-    if (options.debug) {
-      console.log('[veloce-telemetry] Context updated:', context)
-    }
-  }
-  
-  async function flush() {
-    if (options.debug) {
-      console.log('[veloce-telemetry] Flush called')
-    }
-  }
-  
+  function track(_eventName: string, _data?: Record<string, unknown>) {}
+  function identify(_userId: string, _traits?: Record<string, unknown>) {}
+  function setContext(_context: Record<string, unknown>) {}
+  async function flush() {}
+
   function getSessionId() {
     return sessionManager.getSessionId()
   }
@@ -343,7 +313,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     getTotalActiveTime
   }
   
-  nuxtApp.provide('veloceTelemetry', telemetry)
+  nuxtApp.provide('telemetryCore', telemetry)
   
   // Cleanup on page unload
   if (typeof window !== 'undefined') {
@@ -353,14 +323,12 @@ export default defineNuxtPlugin((nuxtApp) => {
         clearInterval(heartbeatTimerId)
         heartbeatTimerId = null
       }
-      if (options.session.enabled) {
-        sessionManager.destroy()
-      }
+      sessionManager.destroy()
     })
   }
   
   if (options.debug) {
-    console.log('[veloce-telemetry] Plugin loaded', {
+    console.log('[telemetry-core] Plugin loaded', {
       sessionEndpoint: options.session.endpoint,
       sessionId: sessionManager.getSessionId(),
       heartbeatInterval: options.session.heartbeatInterval,

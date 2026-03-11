@@ -146,7 +146,7 @@ onMounted(() => {
   console.log = (...args) => {
     originalLog.apply(console, args)
     
-    if (args[0]?.includes?.('[veloce-telemetry]')) {
+    if (args[0]?.includes?.('[telemetry-core]')) {
       const logMessage = args[0] as string
       
       if (logMessage.includes('Custom event:')) {

@@ -1,7 +1,7 @@
 <template>
   <div class="about">
     <h1>About Page</h1>
-    <p>This page helps test navigation tracking in the veloce-telemetry module.</p>
+    <p>This page helps test navigation tracking in the telemetry-core module.</p>
     
     <section class="section">
       <h2>Navigation Test</h2>

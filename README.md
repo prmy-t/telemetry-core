@@ -1,22 +1,21 @@
-# Veloce Telemetry
+# Telemetry Core
 
-A lightweight Nuxt 3 module for session tracking with smart heartbeat management, user activity detection, and API interception.
+A Nuxt 3 module for **session management only**: session lifecycle, heartbeats, active time, and optional user context. It does **not** track button clicks, route changes, errors, or performance metrics.
 
 ## Features
 
-- **Session Management**: Automatic session lifecycle (open, heartbeat, close)
-- **Smart Heartbeats**: Triggered by API calls, not fixed intervals
-- **User Activity Detection**: Tracks active/inactive states based on user interaction
-- **Active Time Tracking**: Measures actual user engagement time
-- **User Context**: Send user data (from localStorage/sessionStorage) with every session API call
-- **API Interception**: Automatically monitors fetch requests
-- **Configurable**: Full control over timing, URL filtering, and behavior
-- **Privacy-Friendly**: Respects Do Not Track, supports sampling
+- **Session lifecycle**: Open (page load), heartbeat (on activity), close (page unload)
+- **Smart heartbeats**: Triggered when your app makes API calls (if due), not on a fixed timer
+- **Active vs inactive**: Uses input events (click, scroll, keydown, etc.) only to decide if the user is “active” for session metrics and active-time accumulation
+- **Active time**: Sends how long the user was actually active in each heartbeat/close
+- **User context**: Optionally send a `user` object (from localStorage/sessionStorage) with every session request
+- **Configurable**: Timeouts, intervals, URL allow/ignore lists
+- **Privacy-friendly**: Respects Do Not Track, optional sampling
 
 ## Installation
 
 ```bash
-npm install veloce-telemetry
+npm install telemetry-core
 ```
 
 ## Quick Start
@@ -24,9 +23,9 @@ npm install veloce-telemetry
 ```typescript
 // nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ['veloce-telemetry'],
+  modules: ['telemetry-core'],
   
-  veloceTelemetry: {
+  telemetryCore: {
     session: {
       endpoint: '/api/session'
     }
@@ -45,9 +44,9 @@ That's it! The module will automatically:
 ```typescript
 // nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ['veloce-telemetry'],
+  modules: ['telemetry-core'],
   
-  veloceTelemetry: {
+  telemetryCore: {
     // Enable/disable all telemetry
     enabled: true,
     
@@ -65,22 +64,10 @@ export default defineNuxtConfig({
     environment: 'production',
     
     session: {
-      // Enable session tracking
-      enabled: true,
-      
-      // Your backend endpoint for session API
       endpoint: '/api/session',
-      
-      // Session expires after this much inactivity
-      timeout: 30 * 60 * 1000,           // 30 minutes
-      
-      // Minimum gap between heartbeat calls
-      heartbeatInterval: 30 * 1000,      // 30 seconds
-      
-      // User marked inactive after no interaction
-      inactivityTimeout: 10 * 1000,      // 10 seconds
-      
-      // Enable/disable API interception
+      timeout: 1800,        // 30 minutes (seconds)
+      heartbeatInterval: 30,   // 30 seconds
+      inactivityTimeout: 10,   // 10 seconds
       interceptApi: true,
       
       // URL patterns to ignore (* wildcard supported)
@@ -98,7 +85,7 @@ export default defineNuxtConfig({
       // Optional: send user object with session calls (from localStorage/sessionStorage)
       user: {
         source: 'localStorage',           // or 'sessionStorage'
-        storageKey: 'veloce-user-data',  // key where you store the user
+        storageKey: 'telemetry-core-user-data',  // key where you store the user
         fields: ['name', 'email', 'role']
       }
     }
@@ -116,12 +103,12 @@ Add `session.user` to your Nuxt config:
 
 ```typescript
 // nuxt.config.ts
-veloceTelemetry: {
+telemetryCore: {
   session: {
     endpoint: '/api/session',
     user: {
       source: 'localStorage',           // or 'sessionStorage'
-      storageKey: 'veloce-user-data',  // key where you store the user object
+      storageKey: 'telemetry-core-user-data',  // key where you store the user object
       fields: ['name', 'email', 'role'] // fields to pick from the stored object
     }
   }
@@ -138,14 +125,14 @@ The value at `storageKey` **must be a JSON string**. Set it with `JSON.stringify
 
 ```javascript
 // After login – correct
-localStorage.setItem('veloce-user-data', JSON.stringify({
+localStorage.setItem('telemetry-core-user-data', JSON.stringify({
   name: 'Jane',
   email: 'jane@example.com',
   role: 'admin'
 }))
 
 // Wrong – stores "[object Object]", user will be empty
-localStorage.setItem('veloce-user-data', { name: 'Jane', email: '...' })
+localStorage.setItem('telemetry-core-user-data', { name: 'Jane', email: '...' })
 ```
 
 ### API payloads
@@ -183,13 +170,9 @@ Heartbeats are **not** sent on a fixed timer. Instead:
 3. If yes to both → send heartbeat with activity metrics
 4. If no → skip (no unnecessary requests)
 
-### User Activity Detection
+### Active vs inactive
 
-The module tracks user activity via DOM events:
-- `keydown`, `scroll`, `mousemove`, `click`, `touchstart`
-
-After `inactivityTimeout` (default 10s) with no events, user is marked **inactive**.
-Heartbeats are paused while inactive.
+The module uses DOM events only to decide if the user is **active** or **inactive** (for active-time and heartbeat behavior). It listens to `keydown`, `scroll`, `mousemove`, `click`, `touchstart` and does not send these as tracked events. After `inactivityTimeout` (default 10s) with no input, the user is marked inactive; heartbeats are paused until they are active again.
 
 ## Backend Integration
 
@@ -322,11 +305,7 @@ const lastHeartbeat = telemetry.getLastHeartbeatAt()
 // Get total active time in milliseconds
 const activeTime = telemetry.getTotalActiveTime()
 
-// Track custom events (for future use)
-telemetry.track('button_clicked', { buttonId: 'cta-main' })
-
-// Identify user
-telemetry.identify('user-123', { plan: 'premium' })
+// track(), identify(), setContext(), flush() exist for API compatibility but are no-ops (session-only)
 </script>
 ```
 
@@ -375,7 +354,7 @@ session: {
 By default, the module respects the browser's Do Not Track setting:
 
 ```typescript
-veloceTelemetry: {
+telemetryCore: {
   respectDoNotTrack: true  // default
 }
 ```
@@ -385,7 +364,7 @@ veloceTelemetry: {
 Track only a percentage of sessions:
 
 ```typescript
-veloceTelemetry: {
+telemetryCore: {
   sampleRate: 0.1  // 10% of sessions
 }
 ```
@@ -399,7 +378,7 @@ import type {
   ModuleOptions,
   SessionOptions,
   TelemetryInstance 
-} from 'veloce-telemetry'
+} from 'telemetry-core'
 ```
 
 ## Development

@@ -58,7 +58,7 @@ export interface SessionClosePayload {
 const DEFAULT_TIMEOUT = 30 * 60 * 1000
 const DEFAULT_HEARTBEAT_INTERVAL = 30 * 1000
 const DEFAULT_INACTIVITY_TIMEOUT = 10 * 1000
-const DEFAULT_STORAGE_KEY = 'veloce_telemetry_session'
+const DEFAULT_STORAGE_KEY = 'telemetry_core_session'
 
 function generateSessionId(): string {
   const timestamp = Date.now().toString(36)
@@ -181,7 +181,7 @@ export class SessionManager {
     this.resetInactivityTimer()
 
     if (this.config.debug) {
-      console.log('[veloce-telemetry] Activity listeners set up')
+      console.log('[telemetry-core] Activity listeners set up')
     }
   }
 
@@ -206,7 +206,7 @@ export class SessionManager {
     if (wasInactive) {
       this.state.lastActiveStartAt = now
       if (this.config.debug) {
-        console.log('[veloce-telemetry] User became ACTIVE')
+        console.log('[telemetry-core] User became ACTIVE')
       }
     }
     
@@ -237,7 +237,7 @@ export class SessionManager {
     this.saveToStorage(this.state)
 
     if (this.config.debug) {
-      console.log('[veloce-telemetry] User became INACTIVE. Total active time:', this.formatDuration(this.state.totalActiveTime))
+      console.log('[telemetry-core] User became INACTIVE. Total active time:', this.formatDuration(this.state.totalActiveTime))
     }
   }
 
@@ -269,13 +269,13 @@ export class SessionManager {
       payload.user = user
     }
     if (this.config.debug) {
-      console.log('[veloce-telemetry] Session OPEN:', payload.sessionId, 'user in payload:', payload.user ?? '(none)')
+      console.log('[telemetry-core] Session OPEN:', payload.sessionId, 'user in payload:', payload.user ?? '(none)')
     }
 
     try {
       const body = JSON.stringify(payload)
       if (this.config.debug && payload.user) {
-        console.log('[veloce-telemetry] Session OPEN request body includes user:', !!payload.user)
+        console.log('[telemetry-core] Session OPEN request body includes user:', !!payload.user)
       }
       const response = await fetch(this.getEndpointUrl('open'), {
         method: 'POST',
@@ -284,11 +284,11 @@ export class SessionManager {
       })
 
       if (!response.ok && this.config.debug) {
-        console.warn('[veloce-telemetry] Session open failed:', response.status)
+        console.warn('[telemetry-core] Session open failed:', response.status)
       }
     } catch (error) {
       if (this.config.debug) {
-        console.warn('[veloce-telemetry] Session open error:', error)
+        console.warn('[telemetry-core] Session open error:', error)
       }
     }
 
@@ -313,11 +313,11 @@ export class SessionManager {
       payload.user = user
     }
     if (this.config.debug) {
-      console.log('[veloce-telemetry] Session HEARTBEAT user in payload:', payload.user ?? '(none)')
+      console.log('[telemetry-core] Session HEARTBEAT user in payload:', payload.user ?? '(none)')
     }
 
     if (this.config.debug) {
-      console.log('[veloce-telemetry] Session HEARTBEAT:', { 
+      console.log('[telemetry-core] Session HEARTBEAT:', { 
         sessionId: payload.sessionId, 
         isActive: payload.isActive,
         activeTimeSinceLastHeartbeat: this.formatDuration(payload.activeTimeSinceLastHeartbeat),
@@ -338,11 +338,11 @@ export class SessionManager {
       })
 
       if (!response.ok && this.config.debug) {
-        console.warn('[veloce-telemetry] Session heartbeat failed:', response.status)
+        console.warn('[telemetry-core] Session heartbeat failed:', response.status)
       }
     } catch (error) {
       if (this.config.debug) {
-        console.warn('[veloce-telemetry] Session heartbeat error:', error)
+        console.warn('[telemetry-core] Session heartbeat error:', error)
       }
     }
   }
@@ -359,7 +359,7 @@ export class SessionManager {
     if (!this.isSessionActive) return
     if (!this.state.isActive) {
       if (this.config.debug) {
-        console.log('[veloce-telemetry] Heartbeat skipped (user INACTIVE), triggeredBy:', triggeredBy)
+        console.log('[telemetry-core] Heartbeat skipped (user INACTIVE), triggeredBy:', triggeredBy)
       }
       return
     }
@@ -369,11 +369,11 @@ export class SessionManager {
 
     if (timeSinceLastHeartbeat >= this.config.heartbeatInterval) {
       if (this.config.debug) {
-        console.log('[veloce-telemetry] Sending heartbeat (', Math.round(timeSinceLastHeartbeat / 1000), 's since last), triggeredBy:', triggeredBy)
+        console.log('[telemetry-core] Sending heartbeat (', Math.round(timeSinceLastHeartbeat / 1000), 's since last), triggeredBy:', triggeredBy)
       }
       this.sendHeartbeat(triggeredBy)
     } else if (this.config.debug && triggeredBy.startsWith('api:')) {
-      console.log('[veloce-telemetry] API intercepted, heartbeat not needed (', Math.round(timeSinceLastHeartbeat / 1000), 's since last)')
+      console.log('[telemetry-core] API intercepted, heartbeat not needed (', Math.round(timeSinceLastHeartbeat / 1000), 's since last)')
     }
   }
 
@@ -391,7 +391,7 @@ export class SessionManager {
     }
 
     if (this.config.debug) {
-      console.log('[veloce-telemetry] Session CLOSE:', {
+      console.log('[telemetry-core] Session CLOSE:', {
         sessionId: payload.sessionId,
         sessionDuration: this.formatDuration(payload.sessionDuration),
         totalActiveTime: this.formatDuration(payload.totalActiveTime)

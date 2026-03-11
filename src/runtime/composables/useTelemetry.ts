@@ -1,7 +1,7 @@
 import { useNuxtApp } from '#app'
 import type { TelemetryInstance } from '../types'
 
-const TELEMETRY_KEY = '$veloceTelemetry'
+const TELEMETRY_KEY = 'telemetryCore'
 
 export function useTelemetry(): TelemetryInstance {
   const nuxtApp = useNuxtApp()
@@ -9,7 +9,7 @@ export function useTelemetry(): TelemetryInstance {
   const telemetry = nuxtApp[TELEMETRY_KEY] as TelemetryInstance | undefined
   
   if (!telemetry) {
-    console.warn('[veloce-telemetry] Telemetry not initialized. Make sure the module is properly configured.')
+    console.warn('[telemetry-core] Telemetry not initialized. Make sure the module is properly configured.')
     
     return {
       track: () => {},
